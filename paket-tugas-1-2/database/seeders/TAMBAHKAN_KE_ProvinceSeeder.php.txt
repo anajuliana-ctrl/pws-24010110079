@@ -1,0 +1,6 @@
+// Tambahkan SATU baris ini di method run() pada ProvinceSeeder milik Anda
+// (ikuti format baris yang sudah ada di file Anda):
+Province::create(['code' => 'RIAU', 'name' => 'Riau']);
+
+// Kalau seeder Anda memakai array + foreach, tambahkan ke dalam array:
+// ['code' => 'RIAU', 'name' => 'Riau'],

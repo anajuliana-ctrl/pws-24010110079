@@ -1,0 +1,34 @@
+CARA PAKAI PAKET INI (baca berurutan)
+
+0. BACKUP DULU project asli Anda:
+   - Tutup VSCode, copy-paste folder "webservice" jadi "webservice-backup".
+   - Atau di terminal project:  git add . && git commit -m "backup sebelum tugas 1-2"
+     lalu  git checkout -b tugas-1-2   (kerja di branch baru, branch main tetap aman)
+
+1. Hapus migration cities/districts buatan artisan kalau sudah terlanjur dibuat
+   (file database/migrations/..._create_cities_table.php dan ..._create_districts_table.php
+   yang LAMA), agar tidak dobel dengan yang ada di paket ini.
+   Hapus juga City.php, District.php, CityRequest, DistrictRequest, CityResource,
+   DistrictResource, CityController, DistrictController, CitySeeder, DistrictSeeder
+   buatan artisan kalau ada (akan ditimpa paket ini, jadi boleh langsung ditimpa).
+
+2. Salin isi folder paket ke folder project (pilih "Replace/Timpa" jika ditanya).
+   File yang MENIMPA file lama Anda:
+     bootstrap/app.php
+     app/Models/Province.php
+     app/Http/Requests/ProvinceRequest.php
+     app/Http/Controllers/Api/ProvinceController.php
+     database/seeders/DatabaseSeeder.php
+     README.md   (isi nama & NIM dulu)
+   File BARU: City, District (model, request, resource, controller, seeder, migration).
+
+3. Dua file TIDAK boleh ditimpa, ditambah manual:
+     routes/TAMBAHKAN_KE_api.php.txt              -> isi ke routes/api.php
+     database/seeders/TAMBAHKAN_KE_ProvinceSeeder.php.txt -> isi ke ProvinceSeeder.php
+   Setelah dipakai, hapus kedua file .txt itu dari project.
+
+4. Jalankan:
+     php artisan migrate:fresh --seed
+     php artisan route:list --path=api
+
+5. Uji di Postman, lalu commit dan push (lihat langkah sebelumnya di chat).
