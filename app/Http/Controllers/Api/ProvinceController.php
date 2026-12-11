@@ -23,7 +23,7 @@ class ProvinceController extends Controller
 
     public function show(Province $province)
     {
-        return new ProvinceResource($province);
+    return new ProvinceResource($province);
     }
 
     public function update(ProvinceRequest $request, Province $province)
