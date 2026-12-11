@@ -14,14 +14,32 @@ class DistrictRequest extends FormRequest
 
     public function rules(): array
     {
-        $wajib = $this->isMethod('patch') ? 'sometimes' : 'required';
+        $isPatch = $this->isMethod('patch');
+        $requiredRule = $isPatch ? 'sometimes|required' : 'required';
+        $districtId = $this->route('district')?->id ?? $this->route('district');
+
+        $codeUniqueRule = Rule::unique('districts', 'code');
+        if ($districtId) {
+            $codeUniqueRule = $codeUniqueRule->ignore($districtId);
+        }
 
         return [
-            'city_id' => [$wajib, 'integer',
-                Rule::exists('cities', 'id')->whereNull('deleted_at')],
-            'code' => [$wajib, 'string', 'max:10',
-                Rule::unique('districts', 'code')->ignore($this->route('district'))],
-            'name' => [$wajib, 'string', 'max:100'],
+            'city_id' => [
+                $requiredRule,
+                'integer',
+                Rule::exists('cities', 'id')->whereNull('deleted_at'),
+            ],
+            'code' => [
+                $requiredRule,
+                'string',
+                'max:10',
+                $codeUniqueRule,
+            ],
+            'name' => [
+                $requiredRule,
+                'string',
+                'max:100',
+            ],
         ];
     }
 }

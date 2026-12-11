@@ -10,17 +10,21 @@ class CitySeeder extends Seeder
 {
     public function run(): void
     {
-        $province = Province::where('code', 'RIAU')->firstOrFail();
+        $province = Province::where('code', '14')->firstOrFail();
 
         $cities = [
-            ['code' => '14.05', 'name' => 'Kabupaten Siak'],
-            ['code' => '14.06', 'name' => 'Kabupaten Kampar'],
+            ['code' => '14.01', 'name' => 'Kabupaten Kampar'],
+            ['code' => '14.03', 'name' => 'Kabupaten Bengkalis'],
             ['code' => '14.71', 'name' => 'Kota Pekanbaru'],
-            ['code' => '14.73', 'name' => 'Kota Dumai'],
+            ['code' => '14.72', 'name' => 'Kota Dumai'],
         ];
 
         foreach ($cities as $city) {
-            City::create($city + ['province_id' => $province->id]);
+            City::create([
+                'province_id' => $province->id,
+                'code' => $city['code'],
+                'name' => $city['name'],
+            ]);
         }
     }
 }

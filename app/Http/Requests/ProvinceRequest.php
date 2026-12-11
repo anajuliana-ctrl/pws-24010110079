@@ -14,17 +14,27 @@ class ProvinceRequest extends FormRequest
 
     public function rules(): array
     {
-        // POST dan PUT wajib lengkap, PATCH boleh sebagian
-        $wajib = $this->isMethod('patch') ? 'sometimes' : 'required';
+        $isPatch = $this->isMethod('patch');
+        $requiredRule = $isPatch ? 'sometimes|required' : 'required';
+        $provinceId = $this->route('province')?->id ?? $this->route('province');
+
+        $codeUniqueRule = Rule::unique('provinces', 'code');
+        if ($provinceId) {
+            $codeUniqueRule = $codeUniqueRule->ignore($provinceId);
+        }
 
         return [
             'code' => [
-                $wajib,
+                $requiredRule,
                 'string',
                 'max:10',
-                Rule::unique('provinces')->ignore($this->route('province')),
+                $codeUniqueRule,
             ],
-            'name' => [$wajib, 'string', 'max:50'],
+            'name' => [
+                $requiredRule,
+                'string',
+                'max:100',
+            ],
         ];
     }
 }

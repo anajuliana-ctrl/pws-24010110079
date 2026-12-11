@@ -11,19 +11,23 @@ class ProvinceController extends Controller
 {
     public function index()
     {
-        return ProvinceResource::collection(Province::orderBy('id')->paginate(10));
+        return ProvinceResource::collection(
+            Province::orderBy('code')->paginate(10)
+        );
     }
 
     public function store(ProvinceRequest $request)
     {
         $province = Province::create($request->validated());
 
-        return new ProvinceResource($province);
+        return (new ProvinceResource($province))
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function show(Province $province)
     {
-    return new ProvinceResource($province);
+        return new ProvinceResource($province);
     }
 
     public function update(ProvinceRequest $request, Province $province)
@@ -35,6 +39,12 @@ class ProvinceController extends Controller
 
     public function destroy(Province $province)
     {
+        if ($province->cities()->exists()) {
+            return response()->json([
+                'message' => 'Province still has cities.',
+            ], 409);
+        }
+
         $province->delete();
 
         return response()->noContent();

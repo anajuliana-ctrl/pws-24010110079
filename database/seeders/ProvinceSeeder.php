@@ -2,26 +2,22 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
-
 use App\Models\Province;
+use Illuminate\Database\Seeder;
 
 class ProvinceSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        Province::create([
-            'code' => 'NTB', 'name' => 'Nusa Tenggara Barat'
-        ]);
-        Province::create([
-            'code' => 'NTT', 'name' => 'Nusa Tenggara Timur'
-        ]);
-         Province::create([
-            'code' => 'RIAU', 'name' => 'Riau'
-        ]);
+        $provinces = [
+            ['code' => '11', 'name' => 'Aceh'],
+            ['code' => '12', 'name' => 'Sumatera Utara'],
+            ['code' => '13', 'name' => 'Sumatera Barat'],
+            ['code' => '14', 'name' => 'Riau'],
+        ];
+
+        foreach ($provinces as $province) {
+            Province::create($province);
+        }
     }
 }
