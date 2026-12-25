@@ -52,4 +52,18 @@ class CityController extends Controller
 
         return response()->noContent();
     }
+
+    // POST /cities/{id}/restore
+    public function restore(int $id)
+    {
+        $city = City::onlyTrashed()->find($id);
+
+        abort_if(! $city, 404, 'Data not found.');
+
+        abort_if(! $city->province()->exists(), 409, 'Province is deleted.');
+
+        $city->restore();
+
+        return new CityResource($city);
+    }
 }
