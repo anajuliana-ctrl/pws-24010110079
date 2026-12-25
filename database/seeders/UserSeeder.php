@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
@@ -32,10 +31,11 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
-            $user['password'] = Hash::make($user['password']);
-
-            // forceCreate agar role terisi tanpa masuk #[Fillable]
-            User::forceCreate($user);
+            $record = User::firstOrNew(['email' => $user['email']]);
+            $record->name = $user['name'];
+            $record->password = $user['password'];
+            $record->role = $user['role'];
+            $record->save();
         }
     }
 }

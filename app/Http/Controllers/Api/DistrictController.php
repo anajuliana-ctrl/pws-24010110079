@@ -15,7 +15,6 @@ class DistrictController extends Controller
         return DistrictResource::collection(District::orderBy('code')->paginate(10));
     }
 
-    // GET /cities/{city}/districts
     public function byCity(City $city)
     {
         return DistrictResource::collection(
@@ -23,25 +22,23 @@ class DistrictController extends Controller
         );
     }
 
+    public function show(District $district)
+    {
+        return new DistrictResource($district->load('city'));
+    }
+
     public function store(DistrictRequest $request)
     {
         $district = District::create($request->validated());
 
-        return new DistrictResource($district);
-    }
-
-    public function show(District $district)
-    {
-        $district->load('city');
-
-        return new DistrictResource($district);
+        return new DistrictResource($district->load('city'));
     }
 
     public function update(DistrictRequest $request, District $district)
     {
         $district->update($request->validated());
 
-        return new DistrictResource($district);
+        return new DistrictResource($district->load('city'));
     }
 
     public function destroy(District $district)
@@ -51,17 +48,14 @@ class DistrictController extends Controller
         return response()->noContent();
     }
 
-    // POST /districts/{id}/restore
     public function restore(int $id)
     {
-        $district = District::onlyTrashed()->find($id);
-
-        abort_if(! $district, 404, 'Data not found.');
+        $district = District::onlyTrashed()->findOrFail($id);
 
         abort_if(! $district->city()->exists(), 409, 'City is deleted.');
 
         $district->restore();
 
-        return new DistrictResource($district);
+        return new DistrictResource($district->load('city'));
     }
 }

@@ -15,7 +15,6 @@ class CityController extends Controller
         return CityResource::collection(City::orderBy('code')->paginate(10));
     }
 
-    // GET /provinces/{province}/cities
     public function byProvince(Province $province)
     {
         return CityResource::collection(
@@ -23,25 +22,23 @@ class CityController extends Controller
         );
     }
 
+    public function show(City $city)
+    {
+        return new CityResource($city->load('province'));
+    }
+
     public function store(CityRequest $request)
     {
         $city = City::create($request->validated());
 
-        return new CityResource($city);
-    }
-
-    public function show(City $city)
-    {
-        $city->load('province');
-
-        return new CityResource($city);
+        return new CityResource($city->load('province'));
     }
 
     public function update(CityRequest $request, City $city)
     {
         $city->update($request->validated());
 
-        return new CityResource($city);
+        return new CityResource($city->load('province'));
     }
 
     public function destroy(City $city)
@@ -53,17 +50,14 @@ class CityController extends Controller
         return response()->noContent();
     }
 
-    // POST /cities/{id}/restore
     public function restore(int $id)
     {
-        $city = City::onlyTrashed()->find($id);
-
-        abort_if(! $city, 404, 'Data not found.');
+        $city = City::onlyTrashed()->findOrFail($id);
 
         abort_if(! $city->province()->exists(), 409, 'Province is deleted.');
 
         $city->restore();
 
-        return new CityResource($city);
+        return new CityResource($city->load('province'));
     }
 }

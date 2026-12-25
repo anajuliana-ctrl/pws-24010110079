@@ -3,53 +3,48 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\LoginRequest;
-use App\Http\Resources\UserResource;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
-    public function login(LoginRequest $request)
+    public function login(Request $request)
     {
-        $token = auth('api')->attempt($request->validated());
+        $credentials = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ]);
 
-        // Pesan sama untuk email tidak terdaftar maupun password salah
-        if (! $token) {
-             return response()->json(['message' => 'Invalid credentials.'], 401);
+        if (! $token = auth('api')->attempt($credentials)) {
+            return response()->json(['message' => 'Invalid credentials.'], 401);
         }
-
-        return $this->tokenResponse($token);
-    }
-
-    public function me(Request $request)
-    {
-        return new UserResource($request->user());
-    }
-
-    public function refresh()
-
-    {
-        return $this->tokenResponse(auth('api')->refresh());
-    }
-
-     public function logout()
-    {
-        auth('api')->logout();
-
-        return response()->noContent();
-    }
-
-    private function tokenResponse(string $token): JsonResponse
-    {
-
 
         return response()->json([
             'access_token' => $token,
             'token_type' => 'bearer',
             'expires_in' => auth('api')->factory()->getTTL() * 60,
         ]);
- 
     }
- 
- }
+
+    public function me()
+    {
+        return response()->json(auth('api')->user());
+    }
+
+    public function logout()
+    {
+        auth('api')->logout();
+
+        return response()->json(['message' => 'Successfully logged out.']);
+    }
+
+    public function refresh()
+    {
+        $token = auth('api')->refresh();
+
+        return response()->json([
+            'access_token' => $token,
+            'token_type' => 'bearer',
+            'expires_in' => auth('api')->factory()->getTTL() * 60,
+        ]);
+    }
+}

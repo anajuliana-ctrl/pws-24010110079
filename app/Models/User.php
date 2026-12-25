@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,11 +17,6 @@ class User extends Authenticatable implements JWTSubject
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -31,16 +25,16 @@ class User extends Authenticatable implements JWTSubject
         ];
     }
 
-    //Nilai Klaim "sub" di token:id user
-    public function getJWTIdentifier(): mixed
+    public function getJWTIdentifier()
     {
-        return  $this->getKey();
+        return $this->getKey();
     }
-    // Klaim tambahan di payload token
-    public function getJWTCustomClaims(): array 
+
+    public function getJWTCustomClaims()
     {
         return [];
     }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -50,4 +44,4 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->role === 'operator';
     }
- }
+}
